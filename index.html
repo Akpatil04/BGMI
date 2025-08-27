@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BGMI Clone - Battle Royale Experience</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Roboto:wght@300;400;500;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(135deg, #0c0c0c 0%, #1a1a2e 50%, #16213e 100%);
+            color: #ffffff;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+        
+        .orbitron {
+            font-family: 'Orbitron', sans-serif;
+        }
+        
+        .game-container {
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #ff6b35;
+            border-radius: 15px;
+            box-shadow: 0 0 30px rgba(255, 107, 53, 0.3);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(45deg, #ff6b35, #ff8e53);
+            border: none;
+            border-radius: 8px;
+            padding: 12px 24px;
+            color: white;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 107, 53, 0.4);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 107, 53, 0.6);
+        }
+        
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid #ff6b35;
+            border-radius: 8px;
+            padding: 10px 20px;
+            color: #ff6b35;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(255, 107, 53, 0.2);
+            transform: translateY(-1px);
+        }
+        
+        .weapon-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 107, 53, 0.3);
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .weapon-card:hover {
+            transform: translateY(-5px);
+            border-color: #ff6b35;
+            box-shadow: 0 5px 15px rgba(255, 107, 53, 0.2);
+        }
+        
+        .character-card {
+            background: linear-gradient(135deg, rgba(22, 33, 62, 0.8), rgba(26, 26, 46, 0.8));
+            border: 2px solid #ff6b35;
+            border-radius: 15px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .character-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(255, 107, 53, 0.3);
+        }
+        
+        .map-container {
+            position: relative;
+            border-radius: 15px;
+            overflow: hidden;
+            border: 3px solid #ff6b35;
+        }
+        
+        .map-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.9));
+            padding: 20px;
+        }
+        
+        .stats-bar {
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid #ff6b35;
+            border-radius: 10px;
+            padding: 10px 15px;
+        }
+        
+        .health-bar {
+            height: 8px;
+            background: linear-gradient(90deg, #ff6b35, #4caf50);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 107, 53, 0.9);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        .game-screen {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .game-screen.active {
+            display: flex;
+        }
+        
+        .joystick-area {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            width: 120px;
+            height: 120px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            border: 2px solid #ff6b35;
+        }
+        
+        .action-buttons {
+            position: absolute;
+            bottom: 40px;
+            right: 40px;
+            display: flex;
+            gap: 15px;
+        }
+        
+        .action-btn {
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 107, 53, 0.8);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            border: 2px solid white;
+        }
+        
+        .help-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .help-modal.active {
+            display: flex;
+        }
+        
+        .help-content {
+            background: rgba(0, 0, 0, 0.95);
+            border: 3px solid #ff6b35;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .close-help {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #ff6b35;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+    <!-- Help Modal -->
+    <div class="help-modal" id="help-modal">
+        <div class="help-content relative">
+            <button class="close-help" onclick="closeHelp()">×</button>
+            <h2 class="orbitron text-3xl text-orange-600 mb-6 text-center">HOW TO PLAY BGMI CLONE</h2>
+            
+            <div class="space-y-4">
+                <div class="bg-gray-800 p-4 rounded-lg">
+                    <h3 class="orbitron text-orange-500 mb-2">🎯 GETTING STARTED</h3>
+                    <p class="text-gray-300">Click the <span class="text-orange-400">PLAY NOW</span> button on the main screen to start a match simulation.</p>
+                </div>
+                
+                <div class="bg-gray-800 p-4 rounded-lg">
+                    <h3 class="orbitron text-orange-500 mb-2">🎮 GAME CONTROLS</h3>
+                    <ul class="text-gray-300 list-disc list-inside space-y-2">
+                        <li><span class="text-orange-400">LEFT SIDE:</span> Virtual joystick for movement (touch devices)</li>
+                        <li><span class="text-orange-400">RIGHT SIDE:</span> Action buttons (SHOOT, JUMP, CROUCH)</li>
+                        <li><span class="text-orange-400">EXIT MATCH:</span> Top center button to leave the game</li>
+                    </ul>
+                </div>
+                
+                <div class="bg-gray-800 p-4 rounded-lg">
+                    <h3 class="orbitron text-orange-500 mb-2">📊 GAME FEATURES</h3>
+                    <ul class="text-gray-300 list-disc list-inside space-y-2">
+                        <li>Real-time notifications about game events</li>
+                        <li>Health bar and player count display</li>
+                        <li>Simulated matchmaking experience</li>
+                        <li>Interactive weapon and character selection</li>
+                    </ul>
+                </div>
+                
+                <div class="bg-gray-800 p-4 rounded-lg">
+                    <h3 class="orbitron text-orange-500 mb-2">🔧 INTERACTIVE ELEMENTS</h3>
+                    <ul class="text-gray-300 list-disc list-inside space-y-2">
+                        <li>Click on weapons to "select" them</li>
+                        <li>Click on characters to view profiles</li>
+                        <li>Explore different battle maps</li>
+                        <li>View your player statistics</li>
+                    </ul>
+                </div>
+                
+                <div class="bg-gray-800 p-4 rounded-lg">
+                    <h3 class="orbitron text-orange-500 mb-2">📱 MOBILE COMPATIBLE</h3>
+                    <p class="text-gray-300">This simulation works on both desktop and mobile devices. On touch devices, virtual controls will appear automatically.</p>
+                </div>
+                
+                <div class="text-center mt-6">
+                    <button class="btn-primary" onclick="closeHelp()">GOT IT, LET'S PLAY!</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification System -->
+    <div class="notification" id="notification">
+        <span id="notification-text"></span>
+    </div>
+
+    <!-- Main Game Screen (Hidden initially) -->
+    <div class="game-screen" id="game-screen">
+        <div class="relative w-full h-full">
+            <!-- Game Background -->
+            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/0f6a4d04-52ef-4996-9657-d1770427fe62.png" alt="Battle royale game environment showing grassy fields with abandoned military structures and distant mountains under dramatic sky" class="w-full h-full object-cover" />
+            
+            <!-- Game UI Elements -->
+            <div class="absolute top-5 left-5 stats-bar">
+                <div class="flex items-center gap-4">
+                    <span class="orbitron">HEALTH: 100%</span>
+                    <div class="w-32 h-2 bg-gray-700 rounded">
+                        <div class="health-bar w-full"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="absolute top-5 right-5 stats-bar">
+                <div class="flex items-center gap-4">
+                    <span class="orbitron">PLAYERS: 98/100</span>
+                    <span class="orbitron">ZONE: SAFE</span>
+                </div>
+            </div>
+            
+            <!-- Mobile Controls -->
+            <div class="joystick-area"></div>
+            
+            <div class="action-buttons">
+                <div class="action-btn">SHOOT</div>
+                <div class="action-btn">JUMP</div>
+                <div class="action-btn">CROUCH</div>
+            </div>
+            
+            <!-- Exit Game Button -->
+            <button class="absolute top-5 left-1/2 transform -translate-x-1/2 btn-secondary" onclick="exitGame()">
+                EXIT MATCH
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <header class="bg-black py-4 px-6 border-b-2 border-orange-600">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center">
+                <div class="w-12 h-12 bg-orange-600 rounded-full flex items-center justify-center mr-3">
+                    <span class="orbitron text-white text-xl">BG</span>
+                </div>
+                <h1 class="orbitron text-3xl text-orange-600">BATTLEGROUNDS MOBILE INDIA</h1>
+            </div>
+            <div class="flex items-center gap-4">
+                <span class="text-orange-400">Player: Elite_Warrior</span>
+                <div class="w-8 h-8 bg-orange-600 rounded-full"></div>
+                <button class="btn-secondary text-sm" onclick="showHelp()">HELP</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow container mx-auto py-8 px-4">
+        <!-- Hero Section -->
+        <section class="text-center mb-12">
+            <div class="game-container p-8 mb-8">
+                <h2 class="orbitron text-4xl text-orange-600 mb-4">WELCOME TO THE BATTLEGROUND</h2>
+                <p class="text-xl text-gray-300 mb-6">Experience the ultimate battle royale adventure</p>
+                <div class="relative w-full h-96 rounded-lg overflow-hidden mb-6">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/7b4e6073-a5d6-47ed-9379-05e7393cf15e.png" alt="Dynamic battle royale scene with multiple players parachuting into a vast island map with diverse terrain and structures" class="w-full h-full object-cover" />
+                    <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent"></div>
+                    <div class="absolute bottom-4 left-4">
+                        <button class="btn-primary mr-4" onclick="startGame()">PLAY NOW</button>
+                        <button class="btn-secondary" onclick="showHelp()">HOW TO PLAY</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Weapons Section -->
+        <section class="mb-12">
+            <h3 class="orbitron text-3xl text-orange-600 text-center mb-8">ARSENAL COLLECTION</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Weapon Cards -->
+                <div class="weapon-card p-4 text-center">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/f90ac925-d655-4a33-b80f-142e4a55cba0.png" alt="Assault rifle M416 with tactical attachments and camouflage pattern" class="w-full h-48 object-cover rounded mb-3" />
+                    <h4 class="orbitron text-orange-500 mb-2">M416</h4>
+                    <p class="text-gray-400">Assault Rifle • 5.56mm</p>
+                </div>
+                
+                <div class="weapon-card p-4 text-center">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/5d765c08-4d3f-420b-b968-b863650888bd.png" alt="Sniper rifle AWM with high-powered scope and bipod support" class="w-full h-48 object-cover rounded mb-3" />
+                    <h4 class="orbitron text-orange-500 mb-2">AWM</h4>
+                    <p class="text-gray-400">Sniper Rifle • .300 Mag</p>
+                </div>
+                
+                <div class="weapon-card p-4 text-center">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/3d4b1650-7865-47a2-834a-64618d74802d.png" alt="Submachine gun UMP9 with suppressor and red dot sight attachment" class="w-full h-48 object-cover rounded mb-3" />
+                    <h4 class="orbitron text-orange-500 mb-2">UMP9</h4>
+                    <p class="text-gray-400">SMG • 9mm</p>
+                </div>
+                
+                <div class="weapon-card p-4 text-center">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/e690e1e8-e64a-4dd9-9bec-77d203eeb253.png" alt="Shotgun S686 with double barrel design and wooden stock" class="w-full h-48 object-cover rounded mb-3" />
+                    <h4 class="orbitron text-orange-500 mb-2">S686</h4>
+                    <p class="text-gray-400">Shotgun • 12 Gauge</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Characters Section -->
+        <section class="mb-12">
+            <h3 class="orbitron text-3xl text-orange-600 text-center mb-8">CHARACTER PROFILES</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="character-card">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/d97394af-1399-4490-8b52-957d3035ca4b.png" alt="Special forces operator in tactical gear with helmet and night vision goggles" class="w-full h-64 object-cover" />
+                    <div class="p-4">
+                        <h4 class="orbitron text-orange-500 mb-2">COMMANDO</h4>
+                        <p class="text-gray-300">Elite special forces operator with enhanced combat skills and tactical awareness.</p>
+                    </div>
+                </div>
+                
+                <div class="character-card">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/ad609eea-63dd-4f38-923c-cd91ccfa1700.png" alt="Sniper specialist in ghillie suit with long-range rifle and camouflage face paint" class="w-full h-64 object-cover" />
+                    <div class="p-4">
+                        <h4 class="orbitron text-orange-500 mb-2">SNIPER</h4>
+                        <p class="text-gray-300">Master of long-range engagements with exceptional stealth and precision shooting.</p>
+                    </div>
+                </div>
+                
+                <div class="character-card">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/7aa0f734-3c81-4ba0-bccd-ca1a42be08ad.png" alt="Medic character with medical pack and advanced healing equipment" class="w-full h-64 object-cover" />
+                    <div class="p-4">
+                        <h4 class="orbitron text-orange-500 mb-2">MEDIC</h4>
+                        <p class="text-gray-300">Combat medic with advanced healing capabilities and support skills for team survival.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Maps Section -->
+        <section class="mb-12">
+            <h3 class="orbitron text-3xl text-orange-600 text-center mb-8">BATTLEGROUND MAPS</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="map-container">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/c36cc711-69a2-406e-9140-a5c9c7acd142.png" alt="Erangel map overview showing military base, residential areas, and open fields with strategic locations" class="w-full h-64 object-cover" />
+                    <div class="map-overlay">
+                        <h4 class="orbitron text-orange-500 mb-2">ERANGEL</h4>
+                        <p class="text-gray-300">Classic 8x8 km map with diverse terrain and strategic locations.</p>
+                    </div>
+                </div>
+                
+                <div class="map-container">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/c65ed271-4d97-4a91-b111-63788271405d.png" alt="Miramar desert map with arid landscape, abandoned towns, and mountainous regions" class="w-full h-64 object-cover" />
+                    <div class="map-overlay">
+                        <h4 class="orbitron text-orange-500 mb-2">MIRAMAR</h4>
+                        <p class="text-gray-300">Desert map with open terrain and urban combat zones.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stats Section -->
+        <section class="game-container p-6">
+            <h3 class="orbitron text-3xl text-orange-600 text-center mb-6">PLAYER STATISTICS</h3>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="text-center">
+                    <div class="orbitron text-2xl text-orange-500 mb-2">247</div>
+                    <div class="text-gray-400">Matches Played</div>
+                </div>
+                <div class="text-center">
+                    <div class="orbitron text-2xl text-orange-500 mb-2">3.2</div>
+                    <div class="text-gray-400">K/D Ratio</div>
+                </div>
+                <div class="text-center">
+                    <div class="orbitron text-2xl text-orange-500 mb-2">42</div>
+                    <div class="text-gray-400">Wins</div>
+                </div>
+                <div class="text-center">
+                    <div class="orbitron text-2xl text-orange-500 mb-2">17%</div>
+                    <div class="text-gray-400">Win Rate</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-black py-6 px-4 border-t-2 border-orange-600">
+        <div class="container mx-auto text-center">
+            <p class="text-orange-400 mb-2">BGMI Clone - Battle Royale Experience</p>
+            <p class="text-gray-400 text-sm">This is a fan-made web simulation. Not affiliated with Krafton or PUBG Corporation.</p>
+            <div class="mt-4 flex justify-center gap-4">
+                <button class="btn-secondary text-sm" onclick="showHelp()">How to Play</button>
+                <button class="btn-secondary text-sm">About</button>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Game state management
+        let gameActive = false;
+        
+        // Show help modal
+        function showHelp() {
+            document.getElementById('help-modal').classList.add('active');
+        }
+        
+        // Close help modal
+        function closeHelp() {
+            document.getElementById('help-modal').classList.remove('active');
+        }
+        
+        // Show notification
+        function showNotification(message, duration = 3000) {
+            const notification = document.getElementById('notification');
+            const notificationText = document.getElementById('notification-text');
+            
+            notificationText.textContent = message;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, duration);
+        }
+        
+        // Start game function
+        function startGame() {
+            showNotification('Matchmaking started... Finding players', 2000);
+            
+            setTimeout(() => {
+                showNotification('Match found! Starting in 3...', 1000);
+                setTimeout(() => {
+                    showNotification('2...', 1000);
+                    setTimeout(() => {
+                        showNotification('1...', 1000);
+                        setTimeout(() => {
+                            document.getElementById('game-screen').classList.add('active');
+                            gameActive = true;
+                            showNotification('Game started! Good luck!', 2000);
+                            
+                            // Simulate gameplay events
+                            simulateGameplay();
+                        }, 1000);
+                    }, 1000);
+                }, 1000);
+            }, 2000);
+        }
+        
+        // Exit game function
+        function exitGame() {
+            document.getElementById('game-screen').classList.remove('active');
+            gameActive = false;
+            showNotification('Match exited. Stats saved.', 2000);
+        }
+        
+        // Mobile controls simulation
+        function setupMobileControls() {
+            if ('ontouchstart' in window) {
+                const joystick = document.querySelector('.joystick-area');
+                if (joystick) {
+                    joystick.innerHTML = '<div class="absolute inset-4 bg-orange-600 rounded-full opacity-50"></div>';
+                }
+            }
+        }
+        
+        // Simulate gameplay events
+        function simulateGameplay() {
+            if (!gameActive) return;
+            
+            const gameplayEvents = [
+                'Enemy spotted at 200m!',
+                'Weapon found: SCAR-L with 4x scope',
+                'Health kit acquired',
+                'Zone is closing in 60 seconds',
+                'Vehicle nearby: UAZ available',
+                'Team member needs assistance',
+                'Airdrop incoming! Marked on map',
+                'Enemy squad eliminated nearby'
+            ];
+            
+            // Show random events every 5-10 seconds
+            const randomEvent = () => {
+                if (gameActive) {
+                    const event = gameplayEvents[Math.floor(Math.random() * gameplayEvents.length)];
+                    showNotification(event, 3000);
+                    
+                    // Schedule next event
+                    setTimeout(randomEvent, 5000 + Math.random() * 5000);
+                }
+            };
+            
+            setTimeout(randomEvent, 5000);
+        }
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            setupMobileControls();
+            
+            // Show help on first visit
+            setTimeout(showHelp, 1000);
+            
+            // Add click events to weapon cards
+            const weaponCards = document.querySelectorAll('.weapon-card');
+            weaponCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    const weaponName = this.querySelector('h4').textContent;
+                    showNotification(`${weaponName} selected for next match`, 2000);
+                });
+            });
+            
+            // Add click events to character cards
+            const characterCards = document.querySelectorAll('.character-card');
+            characterCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    const charName = this.querySelector('h4').textContent;
+                    showNotification(`${charName} profile viewed`, 2000);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
+
